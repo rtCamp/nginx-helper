@@ -30,11 +30,7 @@ class Nginx_Helper_Activator {
 
 		global $nginx_helper_admin;
 
-		$path = $nginx_helper_admin->functional_asset_path();
-
-		if ( ! is_dir( $path ) ) {
-			mkdir( $path );
-		}
+		$nginx_helper_admin->prepare_log_dir();
 
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			return;

@@ -630,6 +630,66 @@ class Nginx_Helper_Admin {
 	}
 
 	/**
+	 * Get the log file name. A random slug is stored once and reused so the file name
+	 * is not predictable. The log is meant to be read through the admin "View Log" link.
+	 *
+	 * @since 3.0.1
+	 * @return string Log file name, e.g. "nginx-<slug>.log".
+	 */
+	public function get_log_filename() {
+
+		$slug = get_site_option( 'rt_nginx_helper_log_slug' );
+
+		if ( empty( $slug ) || ! preg_match( '/^[A-Za-z0-9]{8,}$/', $slug ) ) {
+			$slug = wp_generate_password( 32, false, false );
+			update_site_option( 'rt_nginx_helper_log_slug', $slug );
+		}
+
+		return 'nginx-' . $slug . '.log';
+
+	}
+
+	/**
+	 * Full filesystem path to the log file.
+	 *
+	 * @since 3.0.1
+	 * @return string
+	 */
+	public function get_log_path() {
+
+		return $this->functional_asset_path() . $this->get_log_filename();
+
+	}
+
+	/**
+	 * Create the log directory (if needed) and drop an index.php so the directory
+	 * cannot be listed.
+	 *
+	 * @since 3.0.1
+	 * @return string The log directory path.
+	 */
+	public function prepare_log_dir() {
+
+		$path = $this->functional_asset_path();
+
+		if ( ! is_dir( $path ) ) {
+			wp_mkdir_p( $path );
+		}
+
+		$index_file = $path . 'index.php';
+		if ( is_dir( $path ) && is_writable( $path ) && ! file_exists( $index_file ) ) {
+			$fp = fopen( $index_file, 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+			if ( $fp ) {
+				fwrite( $fp, "<?php\n// Silence is golden.\n" );
+				fclose( $fp );
+			}
+		}
+
+		return $path;
+
+	}
+
+	/**
 	 * Outputs the log file to users who can manage the settings, so that it can be viewed
 	 * even when the web server blocks direct access to it.
 	 */
@@ -641,7 +701,7 @@ class Nginx_Helper_Admin {
 			wp_die( esc_html__( 'Sorry, you are not allowed to view the log.', 'nginx-helper' ), 403 );
 		}
 
-		$log_file = $this->functional_asset_path() . 'nginx.log';
+		$log_file = $this->get_log_path();
 
 		if ( ! is_readable( $log_file ) ) {
 			wp_die( esc_html__( 'Log file not found.', 'nginx-helper' ), 404 );

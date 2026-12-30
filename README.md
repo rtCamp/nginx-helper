@@ -122,7 +122,7 @@ No. You need to make some changes at the Nginx end. Please check our [tutorial l
 
 **Q. Is the plugin log file publicly accessible?**
 
-When logging is enabled, the log is written to `wp-content/uploads/nginx-helper/nginx.log`. Nginx serves files in `uploads` directly, so WordPress cannot check who requests the log, and it contains post titles and URLs. Block direct access to it in your Nginx config:
+Logging is disabled by default. When enabled, the log is written under `wp-content/uploads/nginx-helper/` using a non-predictable file name (`nginx-<random>.log`), and it is meant to be read through the "View Log" link on the plugin settings page. For defence in depth you can still block direct access to the directory in your Nginx config:
 
 ```nginx
 location ^~ /wp-content/uploads/nginx-helper/ {

@@ -996,14 +996,15 @@ if ( is_multisite() ) {
 		</h3>
 		<div class="inside">
 			<?php
-			if ( ! is_dir( $log_path ) ) {
-				mkdir( $log_path );
+			$nginx_helper_admin->prepare_log_dir();
+			$log_file = $nginx_helper_admin->get_log_path();
+			if ( is_writable( $log_path ) && ! file_exists( $log_file ) ) {
+				$log = fopen( $log_file, 'w' );
+				if ( $log ) {
+					fclose( $log );
+				}
 			}
-			if ( is_writable( $log_path ) && ! file_exists( $log_path . 'nginx.log' ) ) {
-				$log = fopen( $log_path . 'nginx.log', 'w' );
-				fclose( $log );
-			}
-			if ( ! is_writable( $log_path . 'nginx.log' ) ) {
+			if ( ! is_writable( $log_file ) ) {
 				?>
 				<span class="error fade" style="display : block">
 					<p>
@@ -1014,7 +1015,7 @@ if ( is_multisite() ) {
 						sprintf(
 							// translators: %s file url.
 							__( 'Check you have write permission on <strong>%s</strong>', 'nginx-helper' ),
-							esc_url( $log_path . 'nginx.log' )
+							esc_url( $log_file )
 						),
 						array( 'strong' => array() )
 					);
@@ -1035,7 +1036,7 @@ if ( is_multisite() ) {
 						</th>
 						<td>
 							<code>
-								<?php echo esc_url( $log_path . 'nginx.log' ); ?>
+								<?php echo esc_url( $log_file ); ?>
 							</code>
 						</td>
 					</tr>
