@@ -32,8 +32,9 @@ class Predis_Purger extends Purger {
 
 		global $nginx_helper_admin;
 
+		// Load the bundled Predis library (3.9.0) only if another plugin has not already loaded Predis.
 		if ( ! class_exists( 'Predis\Autoloader' ) ) {
-			require_once NGINX_HELPER_BASEPATH . 'admin/predis.php';
+			require_once NGINX_HELPER_BASEPATH . 'includes/predis/predis-loader.php';
 		}
 
 		Predis\Autoloader::register();
@@ -44,7 +45,8 @@ class Predis_Purger extends Purger {
 		$password = $nginx_helper_admin->options['redis_password'];
 		
 		if( ! empty( $nginx_helper_admin->options['redis_unix_socket'] ) ) {
-			$predis_args['path'] = $nginx_helper_admin->options['redis_unix_socket'];
+			$predis_args['scheme'] = 'unix';
+			$predis_args['path']   = $nginx_helper_admin->options['redis_unix_socket'];
 		} else {
 			$predis_args['host'] = $nginx_helper_admin->options['redis_hostname'];;
 			$predis_args['port'] = $nginx_helper_admin->options['redis_port'];
