@@ -44,3 +44,22 @@ if ( is_multisite() ) {
 	delete_option( 'easyengine_cache_manager_cf_site_settings' );
 	delete_transient( 'ec_page_rule_save_state_admin_notice' );
 }
+
+// Remove the log file, the directory index guard and the stored log slug. map.conf is left
+// in place because nginx configs reference it by path.
+$nginx_helper_log_slug = get_site_option( 'rt_nginx_helper_log_slug' );
+$nginx_helper_log_dir  = WP_CONTENT_DIR . '/uploads/nginx-helper/';
+$nginx_helper_files    = array( 'nginx.log', 'index.php' );
+
+if ( ! empty( $nginx_helper_log_slug ) && preg_match( '/^[A-Za-z0-9]+$/', $nginx_helper_log_slug ) ) {
+	$nginx_helper_files[] = 'nginx-' . $nginx_helper_log_slug . '.log';
+}
+
+foreach ( $nginx_helper_files as $nginx_helper_file ) {
+	$nginx_helper_full_path = $nginx_helper_log_dir . $nginx_helper_file;
+	if ( file_exists( $nginx_helper_full_path ) ) {
+		wp_delete_file( $nginx_helper_full_path );
+	}
+}
+
+delete_site_option( 'rt_nginx_helper_log_slug' );

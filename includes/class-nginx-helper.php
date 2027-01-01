@@ -428,11 +428,27 @@ class Nginx_Helper {
 	 * Detects when plugin version changes and updates accordingly.
 	 */
 	public function handle_nginx_helper_upgrade() {
+
+		global $nginx_helper_admin;
+
 		$installed_version = get_option( 'nginx_helper_version', '0' );
 
 		if ( version_compare( $installed_version, $this->get_version(), '<' ) ) {
 
 			require_once NGINX_HELPER_BASEPATH . 'includes/class-nginx-helper-activator.php';
+
+			// Remove the old, predictable log file and ensure the log directory has an index.php.
+			if ( is_object( $nginx_helper_admin ) && method_exists( $nginx_helper_admin, 'prepare_log_dir' ) ) {
+
+				$old_log = $nginx_helper_admin->functional_asset_path() . 'nginx.log';
+
+				if ( file_exists( $old_log ) ) {
+					wp_delete_file( $old_log );
+				}
+
+				$nginx_helper_admin->prepare_log_dir();
+
+			}
 
 			if ( Nginx_Helper_Activator::set_user_caps() ) {
 				update_option( 'nginx_helper_version', $this->get_version() );

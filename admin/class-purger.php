@@ -651,7 +651,8 @@ abstract class Purger {
 
 		if ( $log_levels[ $level ] >= $log_levels[ $nginx_helper_admin->options['log_level'] ] ) {
 
-			$fp = fopen( $nginx_helper_admin->functional_asset_path() . 'nginx.log', 'a+' );
+			$nginx_helper_admin->prepare_log_dir();
+			$fp = fopen( $nginx_helper_admin->get_log_path(), 'a+' );
 			if ( $fp ) {
 
 				fwrite( $fp, "\n" . gmdate( 'Y-m-d H:i:s ' ) . ' | ' . $level . ' | ' . $msg );
@@ -675,7 +676,7 @@ abstract class Purger {
 			return;
 		}
 
-		$nginx_asset_path = $nginx_helper_admin->functional_asset_path() . 'nginx.log';
+		$nginx_asset_path = $nginx_helper_admin->get_log_path();
 
 		if ( ! file_exists( $nginx_asset_path ) ) {
 			return;
